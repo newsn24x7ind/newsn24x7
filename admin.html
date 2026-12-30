@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewsN 24×7 - Owner Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+
+<header class="main-header">
+    <div class="logo">NewsN <span>24×7</span></div>
+    <p>Owner Dashboard</p>
+</header>
+
+<main class="admin-container">
+
+    <section id="loginSection" class="admin-box">
+        <h2>Owner Login</h2>
+
+        <form id="loginForm">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" required placeholder="Enter your email">
+
+            <label for="password">Password</label>
+            <input type="password" id="password" required placeholder="Enter your password">
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p id="loginMessage" class="message"></p>
+        <a href="index.html" class="back-link">Back to Website</a>
+    </section>
+
+    <section id="dashboardSection" class="admin-box" hidden>
+        <div class="dashboard-heading">
+            <h2>Upload News Media</h2>
+            <button type="button" id="logoutButton" class="logout-button">Logout</button>
+        </div>
+
+        <form id="uploadForm">
+            <label for="newsTitle">News Title</label>
+            <input type="text" id="newsTitle" required placeholder="Enter news title">
+
+            <label for="newsCategory">Select Category</label>
+            <select id="newsCategory" required>
+                <option value="">Choose Category</option>
+                <option value="national">National</option>
+                <option value="international">International</option>
+                <option value="politics">Politics</option>
+                <option value="sports">Sports</option>
+                <option value="entertainment">Entertainment</option>
+                <option value="technology">Technology</option>
+            </select>
+
+            <label for="mediaFile">Select Image or Video</label>
+            <input
+                type="file"
+                id="mediaFile"
+                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime"
+                required
+            >
+
+            <button type="submit" id="uploadButton">Upload Media</button>
+        </form>
+
+        <p id="uploadMessage" class="message"></p>
+
+        <hr>
+
+        <h2>Uploaded Media</h2>
+        <p class="admin-note">You can delete media from this dashboard.</p>
+
+        <div id="adminGallery" class="media-grid">
+            <p>Loading uploaded media...</p>
+        </div>
+
+        <a href="index.html" class="back-link">View Public Website</a>
+    </section>
+
+</main>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
