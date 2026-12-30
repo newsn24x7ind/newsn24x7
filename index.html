@@ -1,8 +1,12 @@
- <!DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>NewzsN 24×7 - Latest News</title>
 
@@ -11,384 +15,473 @@
 
 <body>
 
-    <!-- HEADER -->
-    <header>
-        <div class="top-bar">
-            <div class="logo">
-                NewzsN <span>24×7</span>
-            </div>
+<!-- HEADER -->
 
-            <div class="date">
-                Latest News • 24 Hours
-            </div>
-        </div>
-    </header>
+<header>
 
-    <!-- NAVIGATION -->
-    <nav>
-        <div class="nav-container">
+    <div class="top-bar">
 
-            <a href="#home">Home</a>
-            <a href="#national">National</a>
-            <a href="#international">International</a>
-            <a href="#politics">Politics</a>
-            <a href="#sports">Sports</a>
-            <a href="#entertainment">Entertainment</a>
-            <a href="#technology">Technology</a>
-            <a href="#contact">Contact</a>
-
-        </div>
-    </nav>
-
-    <!-- BREAKING NEWS -->
-    <div class="breaking-news">
-
-        <div class="breaking-title">
-            BREAKING NEWS
+        <div class="logo">
+            NewzsN <span>24×7</span>
         </div>
 
-        <div class="breaking-text">
-            <marquee>
-                Welcome to NewzsN 24×7 — Get the latest news and updates from India and around the world.
-            </marquee>
+        <div class="date">
+            Latest News • 24 Hours
         </div>
 
     </div>
 
+</header>
 
-    <!-- MAIN CONTENT -->
-    <main id="home">
 
-        <!-- HERO -->
-        <section class="hero">
+<!-- NAVIGATION -->
 
-            <div class="hero-content">
+<nav>
 
-                <p class="small-title">
-                    WELCOME TO
-                </p>
+    <div class="nav-container">
 
-                <h1>
-                    NewzsN <span>24×7</span>
-                </h1>
+        <a href="#home">Home</a>
 
-                <p>
-                    Your trusted source for the latest news,
-                    updates and stories from around the world.
-                </p>
+        <a href="#national">National</a>
 
-                <button onclick="showLatestNews()">
-                    Read Latest News
-                </button>
+        <a href="#international">International</a>
 
-            </div>
+        <a href="#politics">Politics</a>
 
-        </section>
+        <a href="#sports">Sports</a>
 
+        <a href="#entertainment">Entertainment</a>
 
-        <!-- LATEST NEWS -->
-        <section class="section">
+        <a href="#technology">Technology</a>
 
-            <h2>Latest News</h2>
+        <a href="#media">Media Gallery</a>
 
-            <div class="heading-line"></div>
+        <a href="#contact">Contact</a>
 
-            <div class="news-grid">
+    </div>
 
+</nav>
 
-                <!-- NEWS 1 -->
-                <article class="news-card">
 
-                    <div class="news-image">
-                        📰
-                    </div>
+<!-- BREAKING NEWS -->
 
-                    <div class="news-content">
+<div class="breaking-news">
 
-                        <span class="category">
-                            NATIONAL
-                        </span>
+    <div class="breaking-title">
+        BREAKING NEWS
+    </div>
 
-                        <h3>
-                            Latest National News Updates
-                        </h3>
+    <div class="breaking-text">
 
-                        <p>
-                            Get the latest important news
-                            and updates from across India.
-                        </p>
+        <marquee>
+            Welcome to NewzsN 24×7 — Get the latest news
+            and updates from India and around the world.
+        </marquee>
 
-                        <button onclick="readNews('National News')">
-                            Read More
-                        </button>
+    </div>
 
-                    </div>
+</div>
 
-                </article>
 
+<!-- MAIN CONTENT -->
 
-                <!-- NEWS 2 -->
-                <article class="news-card">
+<main id="home">
 
-                    <div class="news-image">
-                        🌎
-                    </div>
 
-                    <div class="news-content">
+    <!-- HERO SECTION -->
 
-                        <span class="category">
-                            INTERNATIONAL
-                        </span>
+    <section class="hero">
 
-                        <h3>
-                            Major International Updates
-                        </h3>
+        <div class="hero-content">
 
-                        <p>
-                            Stay updated with important
-                            events happening around the world.
-                        </p>
-
-                        <button onclick="readNews('International News')">
-                            Read More
-                        </button>
-
-                    </div>
-
-                </article>
-
-
-                <!-- NEWS 3 -->
-                <article class="news-card">
-
-                    <div class="news-image">
-                        🏛️
-                    </div>
-
-                    <div class="news-content">
-
-                        <span class="category">
-                            POLITICS
-                        </span>
-
-                        <h3>
-                            Latest Political News
-                        </h3>
-
-                        <p>
-                            Follow the latest political developments
-                            and important announcements.
-                        </p>
-
-                        <button onclick="readNews('Politics')">
-                            Read More
-                        </button>
-
-                    </div>
-
-                </article>
-
-
-                <!-- NEWS 4 -->
-                <article class="news-card">
-
-                    <div class="news-image">
-                        ⚽
-                    </div>
-
-                    <div class="news-content">
-
-                        <span class="category">
-                            SPORTS
-                        </span>
-
-                        <h3>
-                            Sports News & Updates
-                        </h3>
-
-                        <p>
-                            Get the latest scores, matches,
-                            tournaments and sports stories.
-                        </p>
-
-                        <button onclick="readNews('Sports')">
-                            Read More
-                        </button>
-
-                    </div>
-
-                </article>
-
-
-                <!-- NEWS 5 -->
-                <article class="news-card">
-
-                    <div class="news-image">
-                        🎬
-                    </div>
-
-                    <div class="news-content">
-
-                        <span class="category">
-                            ENTERTAINMENT
-                        </span>
-
-                        <h3>
-                            Entertainment News
-                        </h3>
-
-                        <p>
-                            Latest updates about movies,
-                            celebrities and entertainment.
-                        </p>
-
-                        <button onclick="readNews('Entertainment')">
-                            Read More
-                        </button>
-
-                    </div>
-
-                </article>
-
-
-                <!-- NEWS 6 -->
-                <article class="news-card">
-
-                    <div class="news-image">
-                        💻
-                    </div>
-
-                    <div class="news-content">
-
-                        <span class="category">
-                            TECHNOLOGY
-                        </span>
-
-                        <h3>
-                            Technology News
-                        </h3>
-
-                        <p>
-                            Discover the latest technology,
-                            gadgets and digital developments.
-                        </p>
-
-                        <button onclick="readNews('Technology')">
-                            Read More
-                        </button>
-
-                    </div>
-
-                </article>
-
-            </div>
-
-        </section>
-
-
-        <!-- CATEGORIES -->
-        <section class="categories">
-
-            <h2>News Categories</h2>
-
-            <div class="heading-line"></div>
-
-            <div class="category-container">
-
-                <a href="#national">🇮🇳 National</a>
-
-                <a href="#international">🌎 International</a>
-
-                <a href="#politics">🏛️ Politics</a>
-
-                <a href="#sports">⚽ Sports</a>
-
-                <a href="#entertainment">🎬 Entertainment</a>
-
-                <a href="#technology">💻 Technology</a>
-
-            </div>
-
-        </section>
-
-
-        <!-- ABOUT -->
-        <section class="about">
-
-            <h2>About NewzsN 24×7</h2>
-
-            <div class="heading-line"></div>
-
-            <p>
-                NewzsN 24×7 is a digital news platform created
-                to provide readers with news and information
-                in a simple, fast and easy-to-read format.
+            <p class="small-title">
+                WELCOME TO
             </p>
 
+            <h1>
+                NewzsN <span>24×7</span>
+            </h1>
+
             <p>
-                Our goal is to keep readers informed about
-                important events happening locally,
-                nationally and internationally.
+                Your trusted source for the latest news,
+                updates and stories from around the world.
             </p>
 
-        </section>
+            <button onclick="showLatestNews()">
+                Read Latest News
+            </button>
 
-    </main>
+        </div>
 
-
-    <!-- FOOTER -->
-    <footer id="contact">
-
-        <div class="footer-content">
-
-            <div>
-                <h2>
-                    NewzsN <span>24×7</span>
-                </h2>
-
-                <p>
-                    Your News, Anytime, Anywhere.
-                </p>
-            </div>
+    </section>
 
 
-            <div>
-                <h3>Quick Links</h3>
+    <!-- LATEST NEWS -->
 
-                <a href="#home">Home</a>
-                <a href="#national">National</a>
-                <a href="#sports">Sports</a>
-                <a href="#contact">Contact</a>
+    <section class="section" id="national">
 
-            </div>
+        <h2>Latest News</h2>
+
+        <div class="heading-line"></div>
+
+        <div class="news-grid">
 
 
-            <div>
-                <h3>Contact</h3>
+            <!-- NEWS 1 -->
 
-                <p>
-                    Email: contact@newzsn247.com
-                </p>
+            <article class="news-card">
 
-                <p>
-                    NewzsN 24×7 News Portal
-                </p>
+                <div class="news-image">📰</div>
+
+                <div class="news-content">
+
+                    <span class="category">NATIONAL</span>
+
+                    <h3>Latest National News Updates</h3>
+
+                    <p>
+                        Get the latest important news
+                        and updates from across India.
+                    </p>
+
+                    <button onclick="readNews('National News')">
+                        Read More
+                    </button>
+
+                </div>
+
+            </article>
+
+
+            <!-- NEWS 2 -->
+
+            <article class="news-card" id="international">
+
+                <div class="news-image">🌎</div>
+
+                <div class="news-content">
+
+                    <span class="category">INTERNATIONAL</span>
+
+                    <h3>Major International Updates</h3>
+
+                    <p>
+                        Stay updated with important
+                        events happening around the world.
+                    </p>
+
+                    <button onclick="readNews('International News')">
+                        Read More
+                    </button>
+
+                </div>
+
+            </article>
+
+
+            <!-- NEWS 3 -->
+
+            <article class="news-card" id="politics">
+
+                <div class="news-image">🏛️</div>
+
+                <div class="news-content">
+
+                    <span class="category">POLITICS</span>
+
+                    <h3>Latest Political News</h3>
+
+                    <p>
+                        Follow the latest political developments
+                        and important announcements.
+                    </p>
+
+                    <button onclick="readNews('Politics')">
+                        Read More
+                    </button>
+
+                </div>
+
+            </article>
+
+
+            <!-- NEWS 4 -->
+
+            <article class="news-card" id="sports">
+
+                <div class="news-image">⚽</div>
+
+                <div class="news-content">
+
+                    <span class="category">SPORTS</span>
+
+                    <h3>Sports News & Updates</h3>
+
+                    <p>
+                        Get the latest scores, matches,
+                        tournaments and sports stories.
+                    </p>
+
+                    <button onclick="readNews('Sports')">
+                        Read More
+                    </button>
+
+                </div>
+
+            </article>
+
+
+            <!-- NEWS 5 -->
+
+            <article class="news-card" id="entertainment">
+
+                <div class="news-image">🎬</div>
+
+                <div class="news-content">
+
+                    <span class="category">ENTERTAINMENT</span>
+
+                    <h3>Entertainment News</h3>
+
+                    <p>
+                        Latest updates about movies,
+                        celebrities and entertainment.
+                    </p>
+
+                    <button onclick="readNews('Entertainment')">
+                        Read More
+                    </button>
+
+                </div>
+
+            </article>
+
+
+            <!-- NEWS 6 -->
+
+            <article class="news-card" id="technology">
+
+                <div class="news-image">💻</div>
+
+                <div class="news-content">
+
+                    <span class="category">TECHNOLOGY</span>
+
+                    <h3>Technology News</h3>
+
+                    <p>
+                        Discover the latest technology,
+                        gadgets and digital developments.
+                    </p>
+
+                    <button onclick="readNews('Technology')">
+                        Read More
+                    </button>
+
+                </div>
+
+            </article>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- MEDIA UPLOAD SECTION -->
+
+    <section class="media-section" id="media">
+
+        <h2>Upload Images & Videos</h2>
+
+        <div class="heading-line"></div>
+
+        <div class="upload-box">
+
+            <h3>Share Your News</h3>
+
+            <p>
+                Upload photos and videos directly
+                from your mobile phone or computer.
+            </p>
+
+
+            <div class="upload-buttons">
+
+
+                <!-- IMAGE UPLOAD -->
+
+                <label class="upload-label">
+
+                    📷 Upload Photos
+
+                    <input
+                        type="file"
+                        id="imageInput"
+                        accept="image/*"
+                        multiple
+                    >
+
+                </label>
+
+
+                <!-- VIDEO UPLOAD -->
+
+                <label class="upload-label">
+
+                    🎥 Upload Videos
+
+                    <input
+                        type="file"
+                        id="videoInput"
+                        accept="video/*"
+                        multiple
+                    >
+
+                </label>
+
 
             </div>
 
         </div>
 
 
-        <div class="copyright">
+        <!-- MEDIA GALLERY -->
 
-            © 2026 NewzsN 24×7. All Rights Reserved.
+        <h2>Our Media Gallery</h2>
+
+        <div class="heading-line"></div>
+
+        <div class="media-gallery" id="mediaGallery">
+
+            <p class="empty-message">
+                No images or videos uploaded yet.
+            </p>
 
         </div>
 
-    </footer>
+    </section>
 
 
-    <script src="script.js"></script>
+    <!-- CATEGORIES -->
+
+    <section class="categories">
+
+        <h2>News Categories</h2>
+
+        <div class="heading-line"></div>
+
+        <div class="category-container">
+
+            <a href="#national">🇮🇳 National</a>
+
+            <a href="#international">🌎 International</a>
+
+            <a href="#politics">🏛️ Politics</a>
+
+            <a href="#sports">⚽ Sports</a>
+
+            <a href="#entertainment">🎬 Entertainment</a>
+
+            <a href="#technology">💻 Technology</a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT -->
+
+    <section class="about">
+
+        <h2>About NewzsN 24×7</h2>
+
+        <div class="heading-line"></div>
+
+        <p>
+            NewzsN 24×7 is a digital news platform created
+            to provide readers with news and information
+            in a simple, fast and easy-to-read format.
+        </p>
+
+        <p>
+            Our goal is to keep readers informed about
+            important events happening locally,
+            nationally and internationally.
+        </p>
+
+    </section>
+
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer id="contact">
+
+    <div class="footer-content">
+
+
+        <div>
+
+            <h2>
+                NewzsN <span>24×7</span>
+            </h2>
+
+            <p>
+                Your News, Anytime, Anywhere.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <h3>Quick Links</h3>
+
+            <a href="#home">Home</a>
+
+            <a href="#national">National</a>
+
+            <a href="#sports">Sports</a>
+
+            <a href="#media">Media Gallery</a>
+
+            <a href="#contact">Contact</a>
+
+        </div>
+
+
+        <div>
+
+            <h3>Contact</h3>
+
+            <p>
+                Email: contact@newzsn247.com
+            </p>
+
+            <p>
+                NewzsN 24×7 News Portal
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+    <div class="copyright">
+
+        © 2026 NewzsN 24×7. All Rights Reserved.
+
+    </div>
+
+</footer>
+
+
+<script src="script.js"></script>
 
 </body>
+
 </html>
