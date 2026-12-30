@@ -1,85 +1,275 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>NewsN 24×7 - Owner Dashboard</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body class="admin-body">
 
-<header class="main-header">
-    <div class="logo">NewsN <span>24×7</span></div>
-    <p>Owner Dashboard</p>
-</header>
+    <!-- Header -->
 
-<main class="admin-container">
+    <header class="main-header">
 
-    <section id="loginSection" class="admin-box">
-        <h2>Owner Login</h2>
-
-        <form id="loginForm">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" required placeholder="Enter your email">
-
-            <label for="password">Password</label>
-            <input type="password" id="password" required placeholder="Enter your password">
-
-            <button type="submit">Login</button>
-        </form>
-
-        <p id="loginMessage" class="message"></p>
-        <a href="index.html" class="back-link">Back to Website</a>
-    </section>
-
-    <section id="dashboardSection" class="admin-box" hidden>
-        <div class="dashboard-heading">
-            <h2>Upload News Media</h2>
-            <button type="button" id="logoutButton" class="logout-button">Logout</button>
+        <div class="logo">
+            NewsN <span>24×7</span>
         </div>
 
-        <form id="uploadForm">
-            <label for="newsTitle">News Title</label>
-            <input type="text" id="newsTitle" required placeholder="Enter news title">
+        <p>Owner Dashboard - Manage Your News</p>
 
-            <label for="newsCategory">Select Category</label>
-            <select id="newsCategory" required>
-                <option value="">Choose Category</option>
-                <option value="national">National</option>
-                <option value="international">International</option>
-                <option value="politics">Politics</option>
-                <option value="sports">Sports</option>
-                <option value="entertainment">Entertainment</option>
-                <option value="technology">Technology</option>
-            </select>
+    </header>
 
-            <label for="mediaFile">Select Image or Video</label>
-            <input
-                type="file"
-                id="mediaFile"
-                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime"
-                required
+
+    <main class="admin-container">
+
+        <!-- Owner Login -->
+
+        <section id="loginSection" class="admin-box">
+
+            <h2>Owner Login</h2>
+
+            <p>Login to manage NewsN 24×7 media.</p>
+
+            <form id="loginForm">
+
+                <label for="email">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter owner email"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="password">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit" id="loginButton">
+                    Login
+                </button>
+
+            </form>
+
+            <p
+                id="loginMessage"
+                class="message"
+                role="status"
+                aria-live="polite">
+            </p>
+
+            <a href="index.html" class="back-link">
+                Back to Website
+            </a>
+
+        </section>
+
+
+        <!-- Owner Dashboard -->
+
+        <section
+            id="dashboardSection"
+            class="admin-box"
+            hidden
+        >
+
+            <div class="dashboard-heading">
+
+                <div>
+                    <h2>NewsN 24×7 Dashboard</h2>
+
+                    <p>
+                        Upload and manage your news images and videos.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    id="logoutButton"
+                    class="logout-button"
+                >
+                    Logout
+                </button>
+
+            </div>
+
+
+            <hr>
+
+
+            <!-- Upload Section -->
+
+            <h2>Upload News Media</h2>
+
+            <form
+                id="uploadForm"
+                enctype="multipart/form-data"
             >
 
-            <button type="submit" id="uploadButton">Upload Media</button>
-        </form>
+                <!-- News Title -->
 
-        <p id="uploadMessage" class="message"></p>
+                <label for="newsTitle">
+                    News Title
+                </label>
 
-        <hr>
+                <input
+                    type="text"
+                    id="newsTitle"
+                    placeholder="Enter news title"
+                    maxlength="150"
+                    required
+                >
 
-        <h2>Uploaded Media</h2>
-        <p class="admin-note">You can delete media from this dashboard.</p>
 
-        <div id="adminGallery" class="media-grid">
-            <p>Loading uploaded media...</p>
-        </div>
+                <!-- News Category -->
 
-        <a href="index.html" class="back-link">View Public Website</a>
-    </section>
+                <label for="newsCategory">
+                    Select News Category
+                </label>
 
-</main>
+                <select id="newsCategory" required>
 
-<script type="module" src="script.js"></script>
+                    <option value="">
+                        Choose Category
+                    </option>
+
+                    <option value="national">
+                        National
+                    </option>
+
+                    <option value="international">
+                        International
+                    </option>
+
+                    <option value="politics">
+                        Politics
+                    </option>
+
+                    <option value="sports">
+                        Sports
+                    </option>
+
+                    <option value="entertainment">
+                        Entertainment
+                    </option>
+
+                    <option value="technology">
+                        Technology
+                    </option>
+
+                </select>
+
+
+                <!-- Image or Video -->
+
+                <label for="mediaFile">
+                    Select Image or Video
+                </label>
+
+                <input
+                    type="file"
+                    id="mediaFile"
+                    accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime"
+                    required
+                >
+
+                <p class="admin-note">
+                    Supported formats: JPG, PNG, WebP, GIF, MP4 and MOV.
+                    Maximum file size: 50 MB.
+                </p>
+
+
+                <!-- Upload Button -->
+
+                <button
+                    type="submit"
+                    id="uploadButton"
+                >
+                    Upload Media
+                </button>
+
+            </form>
+
+
+            <!-- Upload Message -->
+
+            <p
+                id="uploadMessage"
+                class="message"
+                role="status"
+                aria-live="polite"
+            >
+            </p>
+
+
+            <hr>
+
+
+            <!-- Uploaded Media -->
+
+            <div class="dashboard-heading">
+
+                <h2>Uploaded News Media</h2>
+
+                <button
+                    type="button"
+                    onclick="window.location.reload()"
+                >
+                    Refresh
+                </button>
+
+            </div>
+
+            <p class="admin-note">
+                Your uploaded images and videos appear here.
+                You can delete media using the Delete Media button.
+            </p>
+
+
+            <div
+                id="adminGallery"
+                class="media-grid"
+            >
+
+                <p>
+                    Loading uploaded media...
+                </p>
+
+            </div>
+
+
+            <a href="index.html" class="back-link">
+                View Public Website
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <!-- JavaScript Connection -->
+
+    <script type="module" src="script.js"></script>
+
 </body>
+
 </html>
