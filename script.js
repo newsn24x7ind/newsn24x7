@@ -1,3 +1,4 @@
+
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const SUPABASE_URL = "https://aovbcfbqkdfwjnlfzpjo.supabase.co";
@@ -32,31 +33,34 @@ const categoryContainers = {
     technology: "technologyNews"
 };
 
-const isAdminPage = window.location.pathname.endsWith("/admin.html");
+const isAdminPage = window.location.pathname.endsWith("admin.html");
 
-/* Convert filename into a readable title */
+function showMessage(id, message, success = false) {
+    const element = document.getElementById(id);
+
+    if (!element) return;
+
+    element.textContent = message;
+    element.style.color = success ? "green" : "red";
+}
 
 function titleFromFileName(fileName) {
-    const withoutExtension = fileName.replace(/\.[^/.]+$/, "");
+    const name = fileName.replace(/\.[^/.]+$/, "");
+    const title = name.replace(/^\d+_[a-zA-Z0-9-]+_/, "");
 
-    const titlePart = withoutExtension
-        .replace(/^\d+_[a-zA-Z0-9-]+_/, "")
-        .replace(/[-_]/g, " ");
-
-    return titlePart.replace(/\b\w/g, letter => letter.toUpperCase());
+    return title.replace(/[-_]/g, " ")
+        .replace(/\b\w/g, letter => letter.toUpperCase());
 }
-
-/* Get public URL */
 
 function getMediaUrl(path) {
-    const { data } = supabase.storage
+    return supabase.storage
         .from(BUCKET_NAME)
-        .getPublicUrl(path);
-
-    return data.publicUrl;
+        .getPublicUrl(path).data.publicUrl;
 }
 
-/* Get media from one category */
+function isVideo(fileName) {
+    return /\.(mp4|mov)$/i.test(fileName);
+}
 
 async function getCategoryMedia(category) {
     const { data, error } = await supabase.storage
@@ -70,19 +74,22 @@ async function getCategoryMedia(category) {
         });
 
     if (error) {
-        console.error("Error loading " + category, error);
+        console.error(error);
         return [];
     }
 
     return (data || [])
-        .filter(file => file.name && file.name !== ".emptyFolderPlaceholder")
+        .filter(file =>
+            file.name &&
+            file.name !== ".emptyFolderPlaceholder"
+        )
         .map(file => {
             const path = category + "/" + file.name;
 
             return {
                 name: file.name,
-                path: path,
-                category: category,
+                path,
+                category,
                 title: titleFromFileName(file.name),
                 url: getMediaUrl(path),
                 createdAt: file.created_at || file.updated_at || ""
@@ -90,71 +97,56 @@ async function getCategoryMedia(category) {
         });
 }
 
-/* Get all media */
-
 async function getAllMedia() {
     const results = await Promise.all(
-        categories.map(category => getCategoryMedia(category))
+        categories.map(getCategoryMedia)
     );
 
-    return results
-        .flat()
-        .sort((a, b) => {
-            return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-        });
+    return results.flat().sort((a, b) =>
+        new Date(b.createdAt || 0) -
+        new Date(a.createdAt || 0)
+    );
 }
-
-/* Check image or video */
-
-function isVideo(fileName) {
-    return /\.(mp4|mov|quicktime)$/i.test(fileName);
-}
-
-/* Create media card */
 
 function createMediaCard(item, showDelete = false) {
     const card = document.createElement("article");
     card.className = "media-card";
 
-    let mediaElement;
+    let media;
 
     if (isVideo(item.name)) {
-        mediaElement = document.createElement("video");
-        mediaElement.src = item.url;
-        mediaElement.controls = true;
-        mediaElement.preload = "metadata";
+        media = document.createElement("video");
+        media.controls = true;
+        media.preload = "metadata";
     } else {
-        mediaElement = document.createElement("img");
-        mediaElement.src = item.url;
-        mediaElement.alt = item.title;
-        mediaElement.loading = "lazy";
+        media = document.createElement("img");
+        media.alt = item.title;
+        media.loading = "lazy";
     }
 
-    const title = document.createElement("h3");
-    title.textContent = item.title;
+    media.src = item.url;
+
+    const heading = document.createElement("h3");
+    heading.textContent = item.title;
 
     const category = document.createElement("p");
     category.className = "category-name";
     category.textContent = item.category;
 
-    card.appendChild(mediaElement);
-    card.appendChild(title);
-    card.appendChild(category);
+    card.append(media, heading, category);
 
     if (showDelete) {
         const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
         deleteButton.className = "delete-button";
         deleteButton.textContent = "Delete Media";
 
         deleteButton.addEventListener("click", async () => {
-            const confirmed = confirm(
-                "Are you sure you want to delete this media?"
-            );
-
-            if (!confirmed) return;
+            if (!confirm("Are you sure you want to delete this media?")) {
+                return;
+            }
 
             deleteButton.disabled = true;
-            deleteButton.textContent = "Deleting...";
 
             const { error } = await supabase.storage
                 .from(BUCKET_NAME)
@@ -163,16 +155,10 @@ function createMediaCard(item, showDelete = false) {
             if (error) {
                 alert("Delete failed: " + error.message);
                 deleteButton.disabled = false;
-                deleteButton.textContent = "Delete Media";
                 return;
             }
 
-            card.remove();
-            alert("Media deleted successfully.");
-
-            if (!isAdminPage) {
-                await loadPublicMedia();
-            }
+            await loadAdminMedia();
         });
 
         card.appendChild(deleteButton);
@@ -181,27 +167,24 @@ function createMediaCard(item, showDelete = false) {
     return card;
 }
 
-/* Display public media */
-
 async function loadPublicMedia() {
-    const latestContainer = document.getElementById("latestNews");
+    const latest = document.getElementById("latestNews");
 
-    if (!latestContainer) return;
+    if (!latest) return;
 
-    latestContainer.innerHTML = "<p>Loading latest news...</p>";
+    latest.textContent = "Loading latest news...";
 
     const allMedia = await getAllMedia();
 
-    latestContainer.innerHTML = "";
+    latest.innerHTML = "";
 
     if (allMedia.length === 0) {
-        latestContainer.innerHTML =
-            '<p class="empty-message">No news uploaded yet. Please check again later.</p>';
-    } else {
-        allMedia.slice(0, 6).forEach(item => {
-            latestContainer.appendChild(createMediaCard(item));
-        });
+        latest.textContent = "No news uploaded yet.";
     }
+
+    allMedia.slice(0, 6).forEach(item => {
+        latest.appendChild(createMediaCard(item));
+    });
 
     for (const category of categories) {
         const container = document.getElementById(
@@ -212,61 +195,26 @@ async function loadPublicMedia() {
 
         container.innerHTML = "";
 
-        const categoryMedia = allMedia.filter(
+        const filtered = allMedia.filter(
             item => item.category === category
         );
 
-        if (categoryMedia.length === 0) {
-            container.innerHTML =
-                '<p class="empty-message">No media available in this category.</p>';
-            continue;
+        if (filtered.length === 0) {
+            container.textContent =
+                "No media available in this category.";
         }
 
-        categoryMedia.slice(0, 6).forEach(item => {
+        filtered.slice(0, 6).forEach(item => {
             container.appendChild(createMediaCard(item));
         });
     }
 }
 
-/* Owner login */
-
-async function handleLogin(event) {
-    event.preventDefault();
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const message = document.getElementById("loginMessage");
-
-    message.textContent = "Logging in...";
-
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email: email,
-        password: password
-    });
-
-    if (error) {
-        message.textContent = "Login failed: " + error.message;
-        return;
-    }
-
-    if (data.user.id !== OWNER_UID) {
-        await supabase.auth.signOut();
-        message.textContent = "You are not authorized as the owner.";
-        return;
-    }
-
-    message.textContent = "";
-    await showAdminDashboard();
-}
-
-/* Show dashboard */
-
 async function showAdminDashboard() {
-    const {
-        data: { user }
-    } = await supabase.auth.getUser();
+    const { data: { user }, error } =
+        await supabase.auth.getUser();
 
-    if (!user || user.id !== OWNER_UID) {
+    if (error || !user || user.id !== OWNER_UID) {
         document.getElementById("loginSection").hidden = false;
         document.getElementById("dashboardSection").hidden = true;
         return;
@@ -278,116 +226,168 @@ async function showAdminDashboard() {
     await loadAdminMedia();
 }
 
-/* Upload media */
+async function handleLogin(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    showMessage("loginMessage", "Logging in...", true);
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        showMessage("loginMessage", error.message);
+        return;
+    }
+
+    if (data.user.id !== OWNER_UID) {
+        await supabase.auth.signOut();
+        showMessage("loginMessage", "Owner access only.");
+        return;
+    }
+
+    showMessage("loginMessage", "Login successful.", true);
+    await showAdminDashboard();
+}
 
 async function handleUpload(event) {
     event.preventDefault();
 
-    const title = document.getElementById("newsTitle").value.trim();
-    const category = document.getElementById("newsCategory").value;
-    const fileInput = document.getElementById("mediaFile");
-    const file = fileInput.files[0];
-    const message = document.getElementById("uploadMessage");
     const button = document.getElementById("uploadButton");
 
-    if (!title || !category || !file) {
-        message.textContent = "Please fill in all fields.";
-        return;
+    try {
+        const title = document.getElementById("newsTitle").value.trim();
+        const category = document.getElementById("newsCategory").value;
+        const fileInput = document.getElementById("mediaFile");
+        const file = fileInput.files[0];
+
+        if (!title || !category || !file) {
+            showMessage(
+                "uploadMessage",
+                "Please enter title, select category and choose a file."
+            );
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/gif",
+            "video/mp4",
+            "video/quicktime"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            showMessage(
+                "uploadMessage",
+                "Unsupported file. Select JPG, PNG, WebP, GIF, MP4 or MOV."
+            );
+            return;
+        }
+
+        if (file.size > 50 * 1024 * 1024) {
+            showMessage(
+                "uploadMessage",
+                "File is larger than 50 MB."
+            );
+            return;
+        }
+
+        const { data: { user }, error: authError } =
+            await supabase.auth.getUser();
+
+        if (authError || !user || user.id !== OWNER_UID) {
+            showMessage(
+                "uploadMessage",
+                "Please log in with your owner account again."
+            );
+            return;
+        }
+
+        const extension = file.name.split(".").pop().toLowerCase();
+
+        const safeTitle = title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+
+        const uniqueName =
+            Date.now() + "_" +
+            crypto.randomUUID() + "_" +
+            safeTitle + "." + extension;
+
+        const filePath = category + "/" + uniqueName;
+
+        button.disabled = true;
+        button.textContent = "Uploading...";
+
+        showMessage(
+            "uploadMessage",
+            "Uploading your media. Please wait...",
+            true
+        );
+
+        const { error } = await supabase.storage
+            .from(BUCKET_NAME)
+            .upload(filePath, file, {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: file.type
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        showMessage(
+            "uploadMessage",
+            "Media uploaded successfully!",
+            true
+        );
+
+        document.getElementById("uploadForm").reset();
+
+        await loadAdminMedia();
+
+    } catch (error) {
+        console.error("Upload error:", error);
+
+        showMessage(
+            "uploadMessage",
+            "Upload failed: " + (error.message || "Unknown error")
+        );
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Upload Media";
     }
-
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/gif",
-        "video/mp4",
-        "video/quicktime"
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-        message.textContent = "Please select a supported image or video.";
-        return;
-    }
-
-    if (file.size > 50 * 1024 * 1024) {
-        message.textContent = "File size must be 50 MB or less.";
-        return;
-    }
-
-    const {
-        data: { user }
-    } = await supabase.auth.getUser();
-
-    if (!user || user.id !== OWNER_UID) {
-        message.textContent = "Owner login is required.";
-        return;
-    }
-
-    const extension = file.name.split(".").pop().toLowerCase();
-
-    const safeTitle = title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-
-    const uniqueFileName =
-        Date.now() + "_" +
-        crypto.randomUUID() + "_" +
-        safeTitle + "." + extension;
-
-    const filePath = category + "/" + uniqueFileName;
-
-    button.disabled = true;
-    button.textContent = "Uploading...";
-    message.textContent = "Please wait while your media uploads.";
-
-    const { error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(filePath, file, {
-            cacheControl: "3600",
-            upsert: false,
-            contentType: file.type
-        });
-
-    button.disabled = false;
-    button.textContent = "Upload Media";
-
-    if (error) {
-        message.textContent = "Upload failed: " + error.message;
-        return;
-    }
-
-    message.textContent = "Media uploaded successfully!";
-
-    document.getElementById("uploadForm").reset();
-
-    await loadAdminMedia();
 }
-
-/* Load owner gallery */
 
 async function loadAdminMedia() {
     const gallery = document.getElementById("adminGallery");
 
     if (!gallery) return;
 
-    gallery.innerHTML = "<p>Loading uploaded media...</p>";
+    gallery.textContent = "Loading uploaded media...";
 
-    const allMedia = await getAllMedia();
+    const media = await getAllMedia();
 
     gallery.innerHTML = "";
 
-    if (allMedia.length === 0) {
-        gallery.innerHTML = "<p>No media uploaded yet.</p>";
+    if (media.length === 0) {
+        gallery.textContent = "No media uploaded yet.";
         return;
     }
 
-    allMedia.forEach(item => {
+    media.forEach(item => {
         gallery.appendChild(createMediaCard(item, true));
     });
 }
-
-/* Owner logout */
 
 async function handleLogout() {
     await supabase.auth.signOut();
@@ -396,32 +396,30 @@ async function handleLogout() {
     document.getElementById("dashboardSection").hidden = true;
 
     document.getElementById("loginForm").reset();
-    document.getElementById("loginMessage").textContent = "";
 }
 
-/* Start website */
+async function startWebsite() {
+    if (isAdminPage) {
+        const loginForm = document.getElementById("loginForm");
+        const uploadForm = document.getElementById("uploadForm");
+        const logoutButton = document.getElementById("logoutButton");
 
-if (isAdminPage) {
-    document.getElementById("loginForm")
-        ?.addEventListener("submit", handleLogin);
+        if (!loginForm || !uploadForm || !logoutButton) {
+            console.error("Admin page form elements are missing.");
+            return;
+        }
 
-    document.getElementById("uploadForm")
-        ?.addEventListener("submit", handleUpload);
+        loginForm.addEventListener("submit", handleLogin);
+        uploadForm.addEventListener("submit", handleUpload);
+        logoutButton.addEventListener("click", handleLogout);
 
-    document.getElementById("logoutButton")
-        ?.addEventListener("click", handleLogout);
-
-    const {
-        data: { user }
-    } = await supabase.auth.getUser();
-
-    if (user && user.id === OWNER_UID) {
         await showAdminDashboard();
-    } else {
-        document.getElementById("loginSection").hidden = false;
-        document.getElementById("dashboardSection").hidden = true;
-    }
 
-} else {
-    await loadPublicMedia();
+    } else {
+        await loadPublicMedia();
+    }
 }
+
+startWebsite().catch(error => {
+    console.error("Website error:", error);
+});
