@@ -3,202 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NewzsN 24×7 - Latest News</title>
+    <title>NewsN 24×7 - Latest News</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-    <div class="top-bar">
-        <div class="logo">NewzsN <span>24×7</span></div>
-        <div class="date">Latest News • 24 Hours</div>
-    </div>
+
+<header class="main-header">
+    <div class="logo">NewsN <span>24×7</span></div>
+    <p>Your News, Your World</p>
 </header>
 
-<nav>
-    <div class="nav-container">
-        <a href="#home">Home</a>
-        <a href="#category-national">National</a>
-        <a href="#category-international">International</a>
-        <a href="#category-politics">Politics</a>
-        <a href="#category-sports">Sports</a>
-        <a href="#category-entertainment">Entertainment</a>
-        <a href="#category-technology">Technology</a>
-        <a href="#media">Media Gallery</a>
-        <a href="#contact">Contact</a>
-    </div>
+<nav class="navbar">
+    <a href="#home">Home</a>
+    <a href="#latest">Latest News</a>
+    <a href="#national">National</a>
+    <a href="#international">International</a>
+    <a href="#politics">Politics</a>
+    <a href="#sports">Sports</a>
+    <a href="#entertainment">Entertainment</a>
+    <a href="#technology">Technology</a>
 </nav>
 
-<div class="breaking-news">
-    <div class="breaking-title">BREAKING NEWS</div>
-    <div class="breaking-text">
-        <marquee>Welcome to NewzsN 24×7 — Get the latest news and updates from India and around the world.</marquee>
-    </div>
+<div class="breaking">
+    <strong>BREAKING NEWS</strong>
+    <span>Welcome to NewsN 24×7 – Stay updated with the latest news.</span>
 </div>
 
 <main id="home">
-    <section class="hero">
-        <div class="hero-content">
-            <p class="small-title">WELCOME TO</p>
-            <h1>NewzsN <span>24×7</span></h1>
-            <p>Your trusted source for the latest news, updates and stories from around the world.</p>
-            <button id="latestButton" type="button">Read Latest News</button>
-        </div>
+    <section class="welcome">
+        <h1>Welcome to <span>NewsN 24×7</span></h1>
+        <p>Watch the latest news videos and explore news images from different categories.</p>
     </section>
 
-    <section class="section" id="latest">
+    <section id="latest" class="news-section">
         <h2>Latest News</h2>
-        <div class="heading-line"></div>
-        <div class="news-grid" id="latestNews">
-            <p class="empty-message">Loading latest news…</p>
+        <div id="latestNews" class="media-grid">
+            <p class="loading">Loading latest news...</p>
         </div>
     </section>
 
-    <section class="section category-news-section">
-        <h2>Browse News by Category</h2>
-        <div class="heading-line"></div>
-        <div id="categoryNews">
-            <p class="empty-message">News uploaded by the owner will appear in its category here.</p>
-        </div>
+    <section id="national" class="news-section">
+        <h2>National News</h2>
+        <div id="nationalNews" class="media-grid"></div>
     </section>
 
-    <section class="media-section" id="media">
-        <h2>Media Gallery</h2>
-        <div class="heading-line"></div>
-
-        <div class="owner-panel" id="ownerPanel">
-            <h3>Owner Login</h3>
-            <p>Only the website owner can sign in and publish news.</p>
-
-            <form id="loginForm" class="login-form">
-                <label for="ownerEmail">Email address</label>
-                <input id="ownerEmail" type="email" autocomplete="username"
-                    placeholder="Your Supabase login email" required>
-
-                <label for="ownerPassword">Password</label>
-                <input id="ownerPassword" type="password" autocomplete="current-password"
-                    placeholder="Your password" required>
-
-                <button type="submit" id="loginButton">Owner Login</button>
-                <p class="form-message" id="loginMessage" aria-live="polite"></p>
-            </form>
-        </div>
-
-        <div class="upload-box" id="uploadPanel" hidden>
-            <div class="owner-heading">
-                <div>
-                    <h3>Upload News Media</h3>
-                    <p>You are signed in as the website owner. Published media is visible to everyone.</p>
-                </div>
-                <button type="button" class="logout-button" id="logoutButton">Logout</button>
-            </div>
-
-            <form id="uploadForm">
-                <label for="newsTitle">News title</label>
-                <input id="newsTitle" type="text" maxlength="100"
-                    placeholder="Enter a short news title" required>
-
-                <label for="newsCategory">Select news category</label>
-                <select id="newsCategory" required>
-                    <option value="national">National</option>
-                    <option value="international">International</option>
-                    <option value="politics">Politics</option>
-                    <option value="sports">Sports</option>
-                    <option value="entertainment">Entertainment</option>
-                    <option value="technology">Technology</option>
-                </select>
-
-                <label for="mediaInput">Choose image or video</label>
-                <input id="mediaInput" type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime"
-                    required>
-
-                <small>Maximum file size: 50 MB. Supported: JPG, PNG, WebP, GIF, MP4 and MOV.</small>
-
-                <button type="submit" id="publishButton">Publish News</button>
-                <p class="form-message" id="uploadMessage" aria-live="polite"></p>
-            </form>
-        </div>
-
-        <div class="gallery-heading">
-            <h2>Published Images &amp; Videos</h2>
-            <p>Latest uploads appear first. Select a category to browse specific news.</p>
-        </div>
-
-        <div class="filter-row" id="categoryFilters">
-            <button type="button" class="filter-button active" data-filter="all">All News</button>
-            <button type="button" class="filter-button" data-filter="national">National</button>
-            <button type="button" class="filter-button" data-filter="international">International</button>
-            <button type="button" class="filter-button" data-filter="politics">Politics</button>
-            <button type="button" class="filter-button" data-filter="sports">Sports</button>
-            <button type="button" class="filter-button" data-filter="entertainment">Entertainment</button>
-            <button type="button" class="filter-button" data-filter="technology">Technology</button>
-        </div>
-
-        <div class="media-gallery" id="mediaGallery">
-            <p class="empty-message">Loading published media…</p>
-        </div>
+    <section id="international" class="news-section">
+        <h2>International News</h2>
+        <div id="internationalNews" class="media-grid"></div>
     </section>
 
-    <section class="categories">
-        <h2>News Categories</h2>
-        <div class="heading-line"></div>
-        <div class="category-container">
-            <a href="#category-national">🇮🇳 National</a>
-            <a href="#category-international">🌎 International</a>
-            <a href="#category-politics">🏛️ Politics</a>
-            <a href="#category-sports">⚽ Sports</a>
-            <a href="#category-entertainment">🎬 Entertainment</a>
-            <a href="#category-technology">💻 Technology</a>
-        </div>
+    <section id="politics" class="news-section">
+        <h2>Politics</h2>
+        <div id="politicsNews" class="media-grid"></div>
     </section>
 
-    <section class="about">
-        <h2>About NewzsN 24×7</h2>
-        <div class="heading-line"></div>
-        <p>NewzsN 24×7 is a digital news platform created to provide readers with news and information in a simple, fast and easy-to-read format.</p>
-        <p>Our goal is to keep readers informed about important events happening locally, nationally and internationally.</p>
+    <section id="sports" class="news-section">
+        <h2>Sports</h2>
+        <div id="sportsNews" class="media-grid"></div>
+    </section>
+
+    <section id="entertainment" class="news-section">
+        <h2>Entertainment</h2>
+        <div id="entertainmentNews" class="media-grid"></div>
+    </section>
+
+    <section id="technology" class="news-section">
+        <h2>Technology</h2>
+        <div id="technologyNews" class="media-grid"></div>
     </section>
 </main>
 
-<footer id="contact">
-    <div class="footer-content">
-        <div>
-            <h2>NewzsN <span>24×7</span></h2>
-            <p>Your News, Anytime, Anywhere.</p>
-        </div>
+<footer class="footer">
+    <h2>NewsN 24×7</h2>
+    <p>Follow us on social media</p>
 
-        <div>
-            <h3>Quick Links</h3>
-            <a href="#home">Home</a>
-            <a href="#category-national">National</a>
-            <a href="#category-sports">Sports</a>
-            <a href="#media">Media Gallery</a>
-            <a href="#contact">Contact</a>
-        </div>
-
-        <div>
-            <h3>Contact</h3>
-            <p>Email: contact@newzsn247.com</p>
-            <p>NewzsN 24×7 News Portal</p>
-        </div>
-
-        <div class="social-media">
-            <h3>Follow Us</h3>
-            <a href="https://www.instagram.com/newsn24x7?knvt=ZDM3c29qem82YXVj"
-                target="_blank" rel="noopener noreferrer">📸 Instagram</a>
-
-            <a href="https://www.facebook.com/share/1DCNpiefYu/?mibextid=wwXIfr"
-                target="_blank" rel="noopener noreferrer">📘 Facebook</a>
-
-            <a href="https://x.com/newsn24x7?s=11"
-                target="_blank" rel="noopener noreferrer">🐦 Twitter (X)</a>
-
-            <a href="https://youtube.com/@newsn24x7-ind?si=WMj8kxuSenPadpof"
-                target="_blank" rel="noopener noreferrer">▶️ YouTube</a>
-        </div>
+    <div class="social-links">
+        <a href="https://www.instagram.com/newsn24x7?knvt=ZDM3c29qem82YXVj" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.facebook.com/share/1DCNpiefYu/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://x.com/newsn24x7?s=11" target="_blank" rel="noopener">Twitter / X</a>
+        <a href="https://youtube.com/@newsn24x7-ind?si=WMj8kxuSenPadpof" target="_blank" rel="noopener">YouTube</a>
     </div>
 
-    <div class="copyright">© 2026 NewzsN 24×7. All Rights Reserved.</div>
+    <p class="copyright">© 2026 NewsN 24×7. All Rights Reserved.</p>
+    <a class="admin-link" href="admin.html">Owner Login</a>
 </footer>
 
 <script type="module" src="script.js"></script>
