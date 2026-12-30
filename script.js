@@ -1,405 +1,297 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-/* Supabase connection */
 const SUPABASE_URL = "https://aovbcfbqkdfwjnlfzpjo.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7NhbhcDoFqKacXWWceR-QA_HHnk9KYx";
+
+const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_7NhbhcDoFqKacXWWceR-QA_HHnk9KYx";
+
 const BUCKET_NAME = "news-media";
 
-/* Only this account can upload and delete media */
 const OWNER_UID = "7c6feccb-a8ae-41c3-929e-b57bf96a0941";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
 
 const categories = [
-    { id: "national", label: "National" },
-    { id: "international", label: "International" },
-    { id: "politics", label: "Politics" },
-    { id: "sports", label: "Sports" },
-    { id: "entertainment", label: "Entertainment" },
-    { id: "technology", label: "Technology" }
+    "national",
+    "international",
+    "politics",
+    "sports",
+    "entertainment",
+    "technology"
 ];
 
-const ownerPanel = document.getElementById("ownerPanel");
-const uploadPanel = document.getElementById("uploadPanel");
-const loginForm = document.getElementById("loginForm");
-const uploadForm = document.getElementById("uploadForm");
-const mediaGallery = document.getElementById("mediaGallery");
-const latestNews = document.getElementById("latestNews");
-const categoryNews = document.getElementById("categoryNews");
-const loginMessage = document.getElementById("loginMessage");
-const uploadMessage = document.getElementById("uploadMessage");
-const mediaInput = document.getElementById("mediaInput");
+const categoryContainers = {
+    national: "nationalNews",
+    international: "internationalNews",
+    politics: "politicsNews",
+    sports: "sportsNews",
+    entertainment: "entertainmentNews",
+    technology: "technologyNews"
+};
 
-let currentUser = null;
-let allMedia = [];
-let activeFilter = "all";
+const isAdminPage = window.location.pathname.endsWith("/admin.html");
 
-function isOwner() {
-    return Boolean(currentUser && currentUser.id === OWNER_UID);
-}
-
-function showMessage(element, message, isError = false) {
-    element.textContent = message;
-    element.style.color = isError ? "#b00020" : "#18733b";
-}
-
-function slugify(value) {
-    return value
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 65) || "news";
-}
+/* Convert filename into a readable title */
 
 function titleFromFileName(fileName) {
-    const withoutExtension = fileName.replace(/\.[^.]+$/, "");
-    const parts = withoutExtension.split("_");
-    const slug = parts.slice(2).join("_") || withoutExtension;
+    const withoutExtension = fileName.replace(/\.[^/.]+$/, "");
 
-    return slug
-        .replace(/-/g, " ")
-        .replace(/\b\w/g, letter => letter.toUpperCase());
+    const titlePart = withoutExtension
+        .replace(/^\d+_[a-zA-Z0-9-]+_/, "")
+        .replace(/[-_]/g, " ");
+
+    return titlePart.replace(/\b\w/g, letter => letter.toUpperCase());
 }
 
-function categoryLabel(categoryId) {
-    return categories.find(item => item.id === categoryId)?.label || categoryId;
+/* Get public URL */
+
+function getMediaUrl(path) {
+    const { data } = supabase.storage
+        .from(BUCKET_NAME)
+        .getPublicUrl(path);
+
+    return data.publicUrl;
 }
 
-function formatDate(value) {
-    if (!value) return "";
+/* Get media from one category */
 
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "";
+async function getCategoryMedia(category) {
+    const { data, error } = await supabase.storage
+        .from(BUCKET_NAME)
+        .list(category, {
+            limit: 100,
+            sortBy: {
+                column: "created_at",
+                order: "desc"
+            }
+        });
 
-    return date.toLocaleString("en-IN", {
-        dateStyle: "medium",
-        timeStyle: "short"
-    });
-}
-
-function createMediaElement(item) {
-    const isVideo = item.contentType?.startsWith("video/") ||
-        /\.(mp4|mov)$/i.test(item.name);
-
-    const element = document.createElement(isVideo ? "video" : "img");
-    element.src = item.publicUrl;
-
-    if (isVideo) {
-        element.controls = true;
-        element.playsInline = true;
-        element.preload = "metadata";
-    } else {
-        element.alt = item.title;
-        element.loading = "lazy";
+    if (error) {
+        console.error("Error loading " + category, error);
+        return [];
     }
 
-    return element;
+    return (data || [])
+        .filter(file => file.name && file.name !== ".emptyFolderPlaceholder")
+        .map(file => {
+            const path = category + "/" + file.name;
+
+            return {
+                name: file.name,
+                path: path,
+                category: category,
+                title: titleFromFileName(file.name),
+                url: getMediaUrl(path),
+                createdAt: file.created_at || file.updated_at || ""
+            };
+        });
 }
 
-function makeNewsCard(item) {
-    const card = document.createElement("article");
-    card.className = "news-card";
+/* Get all media */
 
-    card.appendChild(createMediaElement(item));
+async function getAllMedia() {
+    const results = await Promise.all(
+        categories.map(category => getCategoryMedia(category))
+    );
 
-    const content = document.createElement("div");
-    content.className = "news-card-content";
-
-    const category = document.createElement("span");
-    category.className = "media-category";
-    category.textContent = categoryLabel(item.category);
-
-    const title = document.createElement("h3");
-    title.textContent = item.title;
-
-    const date = document.createElement("time");
-    date.textContent = formatDate(item.createdAt);
-
-    content.append(category, title, date);
-    card.appendChild(content);
-
-    return card;
+    return results
+        .flat()
+        .sort((a, b) => {
+            return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+        });
 }
 
-function makeGalleryCard(item) {
+/* Check image or video */
+
+function isVideo(fileName) {
+    return /\.(mp4|mov|quicktime)$/i.test(fileName);
+}
+
+/* Create media card */
+
+function createMediaCard(item, showDelete = false) {
     const card = document.createElement("article");
     card.className = "media-card";
 
-    card.appendChild(createMediaElement(item));
+    let mediaElement;
 
-    const content = document.createElement("div");
-    content.className = "media-card-content";
-
-    const category = document.createElement("span");
-    category.className = "media-category";
-    category.textContent = categoryLabel(item.category);
+    if (isVideo(item.name)) {
+        mediaElement = document.createElement("video");
+        mediaElement.src = item.url;
+        mediaElement.controls = true;
+        mediaElement.preload = "metadata";
+    } else {
+        mediaElement = document.createElement("img");
+        mediaElement.src = item.url;
+        mediaElement.alt = item.title;
+        mediaElement.loading = "lazy";
+    }
 
     const title = document.createElement("h3");
     title.textContent = item.title;
 
-    const date = document.createElement("time");
-    date.textContent = formatDate(item.createdAt);
+    const category = document.createElement("p");
+    category.className = "category-name";
+    category.textContent = item.category;
 
-    content.append(category, title, date);
+    card.appendChild(mediaElement);
+    card.appendChild(title);
+    card.appendChild(category);
 
-    if (isOwner()) {
+    if (showDelete) {
         const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Delete Media";
 
-        deleteButton.addEventListener("click", () => {
-            deleteMedia(item, deleteButton);
+        deleteButton.addEventListener("click", async () => {
+            const confirmed = confirm(
+                "Are you sure you want to delete this media?"
+            );
+
+            if (!confirmed) return;
+
+            deleteButton.disabled = true;
+            deleteButton.textContent = "Deleting...";
+
+            const { error } = await supabase.storage
+                .from(BUCKET_NAME)
+                .remove([item.path]);
+
+            if (error) {
+                alert("Delete failed: " + error.message);
+                deleteButton.disabled = false;
+                deleteButton.textContent = "Delete Media";
+                return;
+            }
+
+            card.remove();
+            alert("Media deleted successfully.");
+
+            if (!isAdminPage) {
+                await loadPublicMedia();
+            }
         });
 
-        content.appendChild(deleteButton);
+        card.appendChild(deleteButton);
     }
-
-    card.appendChild(content);
 
     return card;
 }
 
-function renderMedia() {
-    latestNews.replaceChildren();
-    categoryNews.replaceChildren();
-    mediaGallery.replaceChildren();
+/* Display public media */
+
+async function loadPublicMedia() {
+    const latestContainer = document.getElementById("latestNews");
+
+    if (!latestContainer) return;
+
+    latestContainer.innerHTML = "<p>Loading latest news...</p>";
+
+    const allMedia = await getAllMedia();
+
+    latestContainer.innerHTML = "";
 
     if (allMedia.length === 0) {
-        latestNews.innerHTML =
-            '<p class="empty-message">No news has been published yet.</p>';
-
-        categoryNews.innerHTML =
-            '<p class="empty-message">News uploaded by the owner will appear in its category here.</p>';
-
-        mediaGallery.innerHTML =
-            '<p class="empty-message">No images or videos uploaded yet.</p>';
-
-        return;
+        latestContainer.innerHTML =
+            '<p class="empty-message">No news uploaded yet. Please check again later.</p>';
+    } else {
+        allMedia.slice(0, 6).forEach(item => {
+            latestContainer.appendChild(createMediaCard(item));
+        });
     }
 
-    /* Show the six newest uploads in Latest News */
-    allMedia.slice(0, 6).forEach(item => {
-        latestNews.appendChild(makeNewsCard(item));
-    });
-
-    /* Automatically display uploads in their selected categories */
-    categories.forEach(category => {
-        const matching = allMedia.filter(
-            item => item.category === category.id
+    for (const category of categories) {
+        const container = document.getElementById(
+            categoryContainers[category]
         );
 
-        const block = document.createElement("section");
-        block.className = "category-block";
-        block.id = `category-${category.id}`;
+        if (!container) continue;
 
-        const heading = document.createElement("h3");
-        heading.textContent = `${category.label} News`;
+        container.innerHTML = "";
 
-        block.appendChild(heading);
+        const categoryMedia = allMedia.filter(
+            item => item.category === category
+        );
 
-        if (matching.length === 0) {
-            const empty = document.createElement("p");
-            empty.className = "empty-message";
-            empty.textContent =
-                `No ${category.label.toLowerCase()} news published yet.`;
-
-            block.appendChild(empty);
-        } else {
-            const grid = document.createElement("div");
-            grid.className = "news-grid";
-
-            matching.forEach(item => {
-                grid.appendChild(makeNewsCard(item));
-            });
-
-            block.appendChild(grid);
+        if (categoryMedia.length === 0) {
+            container.innerHTML =
+                '<p class="empty-message">No media available in this category.</p>';
+            continue;
         }
 
-        categoryNews.appendChild(block);
-    });
-
-    /* Display media according to the selected filter */
-    const visible = activeFilter === "all"
-        ? allMedia
-        : allMedia.filter(item => item.category === activeFilter);
-
-    if (visible.length === 0) {
-        mediaGallery.innerHTML =
-            '<p class="empty-message">There are no uploads in this category yet.</p>';
-    } else {
-        visible.forEach(item => {
-            mediaGallery.appendChild(makeGalleryCard(item));
+        categoryMedia.slice(0, 6).forEach(item => {
+            container.appendChild(createMediaCard(item));
         });
     }
 }
 
-async function loadMedia() {
-    mediaGallery.innerHTML =
-        '<p class="empty-message">Loading published media…</p>';
+/* Owner login */
 
-    try {
-        const results = await Promise.all(
-            categories.map(async category => {
-                const { data, error } = await supabase.storage
-                    .from(BUCKET_NAME)
-                    .list(category.id, {
-                        limit: 100,
-                        sortBy: {
-                            column: "created_at",
-                            order: "desc"
-                        }
-                    });
-
-                if (error) throw error;
-
-                return (data || [])
-                    .filter(file =>
-                        file.name && !file.name.startsWith(".")
-                    )
-                    .map(file => {
-                        const path = `${category.id}/${file.name}`;
-
-                        const { data: urlData } = supabase.storage
-                            .from(BUCKET_NAME)
-                            .getPublicUrl(path);
-
-                        return {
-                            name: file.name,
-                            path,
-                            category: category.id,
-                            title: titleFromFileName(file.name),
-                            createdAt: file.created_at || file.updated_at || null,
-                            contentType:
-                                file.metadata?.mimetype ||
-                                file.metadata?.contentType ||
-                                "",
-                            publicUrl: urlData.publicUrl
-                        };
-                    });
-            })
-        );
-
-        allMedia = results.flat().sort((a, b) =>
-            new Date(b.createdAt || 0).getTime() -
-            new Date(a.createdAt || 0).getTime()
-        );
-
-        renderMedia();
-
-    } catch (error) {
-        console.error("Could not load media:", error);
-
-        mediaGallery.innerHTML =
-            '<p class="empty-message">Could not load news media. Please check your Supabase Storage policies and refresh.</p>';
-
-        latestNews.innerHTML =
-            '<p class="empty-message">News is temporarily unavailable.</p>';
-    }
-}
-
-async function updateOwnerView() {
-    const owner = isOwner();
-
-    ownerPanel.hidden = owner;
-    uploadPanel.hidden = !owner;
-
-    renderMedia();
-}
-
-/* OWNER LOGIN */
-loginForm.addEventListener("submit", async event => {
+async function handleLogin(event) {
     event.preventDefault();
 
-    showMessage(loginMessage, "Signing in…");
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("loginMessage");
 
-    const email = document.getElementById("ownerEmail").value.trim();
-    const password = document.getElementById("ownerPassword").value;
+    message.textContent = "Logging in...";
 
     const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password
+        email: email,
+        password: password
     });
 
     if (error) {
-        showMessage(loginMessage, error.message, true);
+        message.textContent = "Login failed: " + error.message;
         return;
     }
 
-    currentUser = data.user;
-
-    if (!isOwner()) {
+    if (data.user.id !== OWNER_UID) {
         await supabase.auth.signOut();
-        currentUser = null;
-
-        showMessage(
-            loginMessage,
-            "This account is not authorized as the website owner.",
-            true
-        );
-
-        await updateOwnerView();
+        message.textContent = "You are not authorized as the owner.";
         return;
     }
 
-    loginForm.reset();
+    message.textContent = "";
+    await showAdminDashboard();
+}
 
-    showMessage(loginMessage, "Owner login successful.");
+/* Show dashboard */
 
-    await updateOwnerView();
-    await loadMedia();
-});
+async function showAdminDashboard() {
+    const {
+        data: { user }
+    } = await supabase.auth.getUser();
 
-/* OWNER LOGOUT */
-document.getElementById("logoutButton").addEventListener("click", async () => {
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-        showMessage(uploadMessage, error.message, true);
+    if (!user || user.id !== OWNER_UID) {
+        document.getElementById("loginSection").hidden = false;
+        document.getElementById("dashboardSection").hidden = true;
         return;
     }
 
-    currentUser = null;
+    document.getElementById("loginSection").hidden = true;
+    document.getElementById("dashboardSection").hidden = false;
 
-    showMessage(loginMessage, "You have logged out.");
+    await loadAdminMedia();
+}
 
-    await updateOwnerView();
-    await loadMedia();
-});
+/* Upload media */
 
-/* UPLOAD NEWS IMAGE OR VIDEO */
-uploadForm.addEventListener("submit", async event => {
+async function handleUpload(event) {
     event.preventDefault();
-
-    if (!isOwner()) {
-        showMessage(
-            uploadMessage,
-            "Please sign in with the owner account first.",
-            true
-        );
-        return;
-    }
 
     const title = document.getElementById("newsTitle").value.trim();
     const category = document.getElementById("newsCategory").value;
-    const file = mediaInput.files[0];
-    const publishButton = document.getElementById("publishButton");
+    const fileInput = document.getElementById("mediaFile");
+    const file = fileInput.files[0];
+    const message = document.getElementById("uploadMessage");
+    const button = document.getElementById("uploadButton");
 
-    if (!title || !file) {
-        showMessage(
-            uploadMessage,
-            "Please enter a title and choose a file.",
-            true
-        );
-        return;
-    }
-
-    if (file.size > 50 * 1024 * 1024) {
-        showMessage(
-            uploadMessage,
-            "The file is larger than 50 MB.",
-            true
-        );
+    if (!title || !category || !file) {
+        message.textContent = "Please fill in all fields.";
         return;
     }
 
@@ -413,146 +305,123 @@ uploadForm.addEventListener("submit", async event => {
     ];
 
     if (!allowedTypes.includes(file.type)) {
-        showMessage(
-            uploadMessage,
-            "This file type is not supported. Use JPG, PNG, WebP, GIF, MP4 or MOV.",
-            true
-        );
+        message.textContent = "Please select a supported image or video.";
         return;
     }
 
-    publishButton.disabled = true;
-    publishButton.textContent = "Publishing…";
+    if (file.size > 50 * 1024 * 1024) {
+        message.textContent = "File size must be 50 MB or less.";
+        return;
+    }
 
-    showMessage(uploadMessage, "Uploading your news media…");
+    const {
+        data: { user }
+    } = await supabase.auth.getUser();
 
-    const extension = file.name.includes(".")
-        ? file.name.split(".").pop().toLowerCase()
-        : "file";
+    if (!user || user.id !== OWNER_UID) {
+        message.textContent = "Owner login is required.";
+        return;
+    }
 
-    const safeName =
-        `${Date.now()}_${crypto.randomUUID()}_${slugify(title)}.${extension}`;
+    const extension = file.name.split(".").pop().toLowerCase();
 
-    const path = `${category}/${safeName}`;
+    const safeTitle = title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+
+    const uniqueFileName =
+        Date.now() + "_" +
+        crypto.randomUUID() + "_" +
+        safeTitle + "." + extension;
+
+    const filePath = category + "/" + uniqueFileName;
+
+    button.disabled = true;
+    button.textContent = "Uploading...";
+    message.textContent = "Please wait while your media uploads.";
 
     const { error } = await supabase.storage
         .from(BUCKET_NAME)
-        .upload(path, file, {
+        .upload(filePath, file, {
             cacheControl: "3600",
             upsert: false,
             contentType: file.type
         });
 
-    publishButton.disabled = false;
-    publishButton.textContent = "Publish News";
+    button.disabled = false;
+    button.textContent = "Upload Media";
 
     if (error) {
-        console.error("Upload failed:", error);
-
-        showMessage(
-            uploadMessage,
-            `Upload failed: ${error.message}`,
-            true
-        );
-
+        message.textContent = "Upload failed: " + error.message;
         return;
     }
 
-    uploadForm.reset();
+    message.textContent = "Media uploaded successfully!";
 
-    showMessage(
-        uploadMessage,
-        "News published successfully. It is now visible to everyone."
-    );
+    document.getElementById("uploadForm").reset();
 
-    activeFilter = "all";
-
-    document.querySelectorAll(".filter-button").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.filter === "all"
-        );
-    });
-
-    await loadMedia();
-});
-
-/* DELETE MEDIA - OWNER ONLY */
-async function deleteMedia(item, button) {
-    if (!isOwner()) {
-        alert("Only the owner can delete news.");
-        return;
-    }
-
-    if (!confirm(`Delete "${item.title}"? This cannot be undone.`)) {
-        return;
-    }
-
-    button.disabled = true;
-
-    const { error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .remove([item.path]);
-
-    if (error) {
-        console.error("Delete failed:", error);
-
-        alert(`Could not delete media: ${error.message}`);
-
-        button.disabled = false;
-        return;
-    }
-
-    allMedia = allMedia.filter(
-        media => media.path !== item.path
-    );
-
-    renderMedia();
+    await loadAdminMedia();
 }
 
-/* CATEGORY FILTER BUTTONS */
-document.getElementById("categoryFilters").addEventListener("click", event => {
-    const button = event.target.closest("button[data-filter]");
+/* Load owner gallery */
 
-    if (!button) return;
+async function loadAdminMedia() {
+    const gallery = document.getElementById("adminGallery");
 
-    activeFilter = button.dataset.filter;
+    if (!gallery) return;
 
-    document.querySelectorAll(".filter-button").forEach(item => {
-        item.classList.toggle("active", item === button);
+    gallery.innerHTML = "<p>Loading uploaded media...</p>";
+
+    const allMedia = await getAllMedia();
+
+    gallery.innerHTML = "";
+
+    if (allMedia.length === 0) {
+        gallery.innerHTML = "<p>No media uploaded yet.</p>";
+        return;
+    }
+
+    allMedia.forEach(item => {
+        gallery.appendChild(createMediaCard(item, true));
     });
+}
 
-    renderMedia();
-});
+/* Owner logout */
 
-/* READ LATEST NEWS BUTTON */
-document.getElementById("latestButton").addEventListener("click", () => {
-    document.getElementById("latest").scrollIntoView({
-        behavior: "smooth"
-    });
-});
-
-/* RESTORE OWNER SESSION AND LOAD PUBLIC MEDIA */
-const { data: sessionData } = await supabase.auth.getSession();
-
-currentUser = sessionData.session?.user || null;
-
-if (currentUser && currentUser.id !== OWNER_UID) {
+async function handleLogout() {
     await supabase.auth.signOut();
-    currentUser = null;
+
+    document.getElementById("loginSection").hidden = false;
+    document.getElementById("dashboardSection").hidden = true;
+
+    document.getElementById("loginForm").reset();
+    document.getElementById("loginMessage").textContent = "";
 }
 
-await updateOwnerView();
-await loadMedia();
+/* Start website */
 
-/* CHECK LOGIN CHANGES */
-supabase.auth.onAuthStateChange((_event, session) => {
-    currentUser = session?.user || null;
+if (isAdminPage) {
+    document.getElementById("loginForm")
+        ?.addEventListener("submit", handleLogin);
 
-    if (currentUser && currentUser.id !== OWNER_UID) {
-        currentUser = null;
-        void supabase.auth.signOut();
+    document.getElementById("uploadForm")
+        ?.addEventListener("submit", handleUpload);
+
+    document.getElementById("logoutButton")
+        ?.addEventListener("click", handleLogout);
+
+    const {
+        data: { user }
+    } = await supabase.auth.getUser();
+
+    if (user && user.id === OWNER_UID) {
+        await showAdminDashboard();
+    } else {
+        document.getElementById("loginSection").hidden = false;
+        document.getElementById("dashboardSection").hidden = true;
     }
 
-    void updateOwnerView();
-});
+} else {
+    await loadPublicMedia();
+}
