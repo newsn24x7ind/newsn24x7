@@ -22,24 +22,64 @@ const categoryContainers = {
 const isAdminPage =
     window.location.pathname.endsWith("admin.html");
 
-function createMediaCard(item) {
+let adminToken = sessionStorage.getItem("newsn247_admin_token");
+
+function showMessage(id, message, success = false) {
+    const element = document.getElementById(id);
+
+    if (!element) return;
+
+    element.textContent = message;
+    element.style.color = success ? "green" : "red";
+}
+
+async function apiRequest(path, options = {}) {
+    const headers = {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+    };
+
+    if (adminToken) {
+        headers.Authorization = `Bearer ${adminToken}`;
+    }
+
+    const response = await fetch(API_URL + path, {
+        ...options,
+        headers
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Request failed.");
+    }
+
+    return data;
+}
+
+function createMediaCard(item, showDelete = false) {
     const card = document.createElement("article");
     card.className = "media-card";
 
     const isVideo = item.media_type === "video";
+    const mediaUrl = isVideo ? item.video_url : item.image_url;
 
-    const media = document.createElement(
-        isVideo ? "video" : "img"
-    );
+    if (mediaUrl) {
+        const media = document.createElement(
+            isVideo ? "video" : "img"
+        );
 
-    media.src = isVideo ? item.video_url : item.image_url;
+        media.src = mediaUrl;
 
-    if (isVideo) {
-        media.controls = true;
-        media.preload = "metadata";
-    } else {
-        media.alt = item.title || "News image";
-        media.loading = "lazy";
+        if (isVideo) {
+            media.controls = true;
+            media.preload = "metadata";
+        } else {
+            media.alt = item.title || "News image";
+            media.loading = "lazy";
+        }
+
+        card.appendChild(media);
     }
 
     const heading = document.createElement("h3");
@@ -49,19 +89,39 @@ function createMediaCard(item) {
     category.className = "category-name";
     category.textContent = item.category || "";
 
-    card.append(media, heading, category);
+    card.append(heading, category);
 
-    return card;
-}
+    if (showDelete) {
+        const deleteButton = document.createElement("button");
 
-async function getAllMedia() {
-    const response = await fetch(`${API_URL}/news`);
+        deleteButton.type = "button";
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Delete News";
 
-    if (!response.ok) {
-        throw new Error("Unable to load news from Cloudflare.");
+        deleteButton.addEventListener("click", async () => {
+            if (!confirm("Are you sure you want to delete this news?")) {
+                return;
+            }
+
+            deleteButton.disabled = true;
+
+            try {
+                await apiRequest(`/admin/news/${item.id}`, {
+                    method: "DELETE"
+                });
+
+                await loadAdminMedia();
+
+            } catch (error) {
+                alert(error.message);
+                deleteButton.disabled = false;
+            }
+        });
+
+        card.appendChild(deleteButton);
     }
 
-    return await response.json();
+    return card;
 }
 
 async function loadPublicMedia() {
@@ -72,7 +132,7 @@ async function loadPublicMedia() {
     latest.textContent = "Loading latest news...";
 
     try {
-        const allNews = await getAllMedia();
+        const allNews = await apiRequest("/news");
 
         latest.innerHTML = "";
 
@@ -108,20 +168,124 @@ async function loadPublicMedia() {
         }
 
     } catch (error) {
-        console.error("News loading error:", error);
-        latest.textContent = "Unable to load news. Please try again later.";
+        console.error(error);
+        latest.textContent = "Unable to load news.";
     }
+}
+
+async function handleLogin(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    showMessage("loginMessage", "Logging in...", true);
+
+    try {
+        const result = await apiRequest("/admin/login", {
+            method: "POST",
+            body: JSON.stringify({ email, password })
+        });
+
+        adminToken = result.token;
+
+        sessionStorage.setItem(
+            "newsn247_admin_token",
+            adminToken
+        );
+
+        document.getElementById("loginForm").reset();
+
+        showMessage("loginMessage", "Login successful!", true);
+
+        await showAdminDashboard();
+
+    } catch (error) {
+        showMessage("loginMessage", error.message);
+    }
+}
+
+async function showAdminDashboard() {
+    try {
+        await loadAdminMedia();
+
+        document.getElementById("loginSection").hidden = true;
+        document.getElementById("dashboardSection").hidden = false;
+
+    } catch (error) {
+        adminToken = null;
+        sessionStorage.removeItem("newsn247_admin_token");
+
+        document.getElementById("loginSection").hidden = false;
+        document.getElementById("dashboardSection").hidden = true;
+
+        showMessage("loginMessage", error.message);
+    }
+}
+
+async function loadAdminMedia() {
+    const gallery = document.getElementById("adminGallery");
+
+    if (!gallery) return;
+
+    gallery.textContent = "Loading news...";
+
+    const news = await apiRequest("/admin/news");
+
+    gallery.innerHTML = "";
+
+    if (news.length === 0) {
+        gallery.textContent = "No news records available yet.";
+        return;
+    }
+
+    news.forEach(item => {
+        gallery.appendChild(createMediaCard(item, true));
+    });
+}
+
+async function handleUpload(event) {
+    event.preventDefault();
+
+    showMessage(
+        "uploadMessage",
+        "Photo and video uploading will be enabled after R2 setup."
+    );
+}
+
+function handleLogout() {
+    adminToken = null;
+
+    sessionStorage.removeItem("newsn247_admin_token");
+
+    document.getElementById("loginSection").hidden = false;
+    document.getElementById("dashboardSection").hidden = true;
+
+    document.getElementById("loginForm").reset();
 }
 
 async function startWebsite() {
     if (isAdminPage) {
-        console.log(
-            "Cloudflare admin migration is not yet complete."
-        );
-        return;
-    }
+        const loginForm = document.getElementById("loginForm");
+        const uploadForm = document.getElementById("uploadForm");
+        const logoutButton = document.getElementById("logoutButton");
 
-    await loadPublicMedia();
+        if (!loginForm || !uploadForm || !logoutButton) {
+            console.error("Admin page elements are missing.");
+            return;
+        }
+
+        loginForm.addEventListener("submit", handleLogin);
+        uploadForm.addEventListener("submit", handleUpload);
+        logoutButton.addEventListener("click", handleLogout);
+
+        if (adminToken) {
+            await showAdminDashboard();
+        }
+
+    } else {
+        await loadPublicMedia();
+    }
 }
 
 startWebsite().catch(error => {
