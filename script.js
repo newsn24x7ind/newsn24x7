@@ -101,6 +101,31 @@ function createMediaCard(item, showDelete = false) {
 
     card.append(heading, category);
 
+    // Short news description
+    if (item.description) {
+        const description = document.createElement("p");
+        description.className = "news-description";
+        description.textContent = item.description;
+        card.appendChild(description);
+    }
+
+    // Full news article
+    if (item.content) {
+        const details = document.createElement("details");
+        details.className = "news-article";
+
+        const summary = document.createElement("summary");
+        summary.textContent = "Read Full Article";
+
+        const article = document.createElement("p");
+        article.className = "news-content";
+        article.textContent = item.content;
+
+        details.append(summary, article);
+        card.appendChild(details);
+    }
+
+    // Admin delete button
     if (showDelete) {
         const deleteButton = document.createElement("button");
 
@@ -122,6 +147,7 @@ function createMediaCard(item, showDelete = false) {
                 );
 
                 await loadAdminMedia();
+                await loadPublicMedia();
 
             } catch (error) {
                 alert(error.message);
@@ -185,7 +211,7 @@ async function loadPublicMedia() {
     }
 }
 
-// Owner login
+// Admin login
 async function handleLogin(event) {
     event.preventDefault();
 
@@ -229,7 +255,7 @@ async function handleLogin(event) {
     }
 }
 
-// Open owner dashboard
+// Open admin dashboard
 async function showAdminDashboard() {
     try {
         await loadAdminMedia();
@@ -271,13 +297,21 @@ async function loadAdminMedia() {
     });
 }
 
-// Publish text-only news
+// Publish news with description and full article
 async function handleUpload(event) {
     event.preventDefault();
 
-    const title = document.getElementById("newsTitle").value.trim();
+    const title =
+        document.getElementById("newsTitle").value.trim();
 
-    const category = document.getElementById("newsCategory").value;
+    const category =
+        document.getElementById("newsCategory").value;
+
+    const description =
+        document.getElementById("newsDescription").value.trim();
+
+    const content =
+        document.getElementById("newsContent").value.trim();
 
     if (!title) {
         showMessage("uploadMessage", "Please enter a news title.");
@@ -286,6 +320,16 @@ async function handleUpload(event) {
 
     if (!category) {
         showMessage("uploadMessage", "Please select a news category.");
+        return;
+    }
+
+    if (!description) {
+        showMessage("uploadMessage", "Please enter a short description.");
+        return;
+    }
+
+    if (!content) {
+        showMessage("uploadMessage", "Please enter the full news article.");
         return;
     }
 
@@ -305,7 +349,8 @@ async function handleUpload(event) {
             body: JSON.stringify({
                 title: title,
                 category: category,
-                description: "",
+                description: description,
+                content: content,
                 image_url: "",
                 video_url: "",
                 media_type: null,
@@ -322,6 +367,7 @@ async function handleUpload(event) {
         );
 
         await loadAdminMedia();
+        await loadPublicMedia();
 
     } catch (error) {
         showMessage(
@@ -334,7 +380,7 @@ async function handleUpload(event) {
     }
 }
 
-// Owner logout
+// Admin logout
 function handleLogout() {
     adminToken = null;
 
