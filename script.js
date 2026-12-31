@@ -26,6 +26,7 @@ let adminToken = sessionStorage.getItem(
     "newsn247_admin_token"
 );
 
+// Display messages
 function showMessage(id, message, success = false) {
     const element = document.getElementById(id);
 
@@ -35,6 +36,7 @@ function showMessage(id, message, success = false) {
     element.style.color = success ? "green" : "red";
 }
 
+// Cloudflare API request
 async function apiRequest(path, options = {}) {
     const headers = {
         "Content-Type": "application/json",
@@ -61,12 +63,16 @@ async function apiRequest(path, options = {}) {
     return data;
 }
 
+// Create news card
 function createMediaCard(item, showDelete = false) {
     const card = document.createElement("article");
     card.className = "media-card";
 
     const isVideo = item.media_type === "video";
-    const mediaUrl = isVideo ? item.video_url : item.image_url;
+
+    const mediaUrl = isVideo
+        ? item.video_url
+        : item.image_url;
 
     if (mediaUrl) {
         const media = document.createElement(
@@ -110,9 +116,10 @@ function createMediaCard(item, showDelete = false) {
             deleteButton.disabled = true;
 
             try {
-                await apiRequest(`/admin/news/${item.id}`, {
-                    method: "DELETE"
-                });
+                await apiRequest(
+                    `/admin/news/${item.id}`,
+                    { method: "DELETE" }
+                );
 
                 await loadAdminMedia();
 
@@ -128,6 +135,7 @@ function createMediaCard(item, showDelete = false) {
     return card;
 }
 
+// Load public news
 async function loadPublicMedia() {
     const latest = document.getElementById("latestNews");
 
@@ -172,11 +180,12 @@ async function loadPublicMedia() {
         }
 
     } catch (error) {
-        console.error(error);
+        console.error("Public news error:", error);
         latest.textContent = "Unable to load news.";
     }
 }
 
+// Owner login
 async function handleLogin(event) {
     event.preventDefault();
 
@@ -192,7 +201,10 @@ async function handleLogin(event) {
     try {
         const result = await apiRequest("/admin/login", {
             method: "POST",
-            body: JSON.stringify({ email, password })
+            body: JSON.stringify({
+                email,
+                password
+            })
         });
 
         if (!result.token) {
@@ -217,6 +229,7 @@ async function handleLogin(event) {
     }
 }
 
+// Open owner dashboard
 async function showAdminDashboard() {
     try {
         await loadAdminMedia();
@@ -236,6 +249,7 @@ async function showAdminDashboard() {
     }
 }
 
+// Load admin news
 async function loadAdminMedia() {
     const gallery = document.getElementById("adminGallery");
 
@@ -261,35 +275,22 @@ async function loadAdminMedia() {
 async function handleUpload(event) {
     event.preventDefault();
 
-    const titleInput = document.getElementById("newsTitle");
-    const categoryInput = document.getElementById("newsCategory");
-    const fileInput = document.getElementById("mediaFile");
+    const title = document.getElementById("newsTitle").value.trim();
 
-    const title = titleInput.value.trim();
-    const category = categoryInput.value;
+    const category = document.getElementById("newsCategory").value;
 
-    // Treat an empty or missing file input as no file.
-    const file = fileInput && fileInput.files.length > 0
-        ? fileInput.files[0]
-        : null;
-
-    if (!title || !category) {
-        showMessage(
-            "uploadMessage",
-            "Please enter a news title and select a category."
-        );
+    if (!title) {
+        showMessage("uploadMessage", "Please enter a news title.");
         return;
     }
 
-    if (file !== null) {
-        showMessage(
-            "uploadMessage",
-            "Photo and video uploads are not available yet. Please leave the file field empty."
-        );
+    if (!category) {
+        showMessage("uploadMessage", "Please select a news category.");
         return;
     }
 
     const button = document.getElementById("uploadButton");
+
     button.disabled = true;
 
     showMessage(
@@ -299,7 +300,7 @@ async function handleUpload(event) {
     );
 
     try {
-        const result = await apiRequest("/admin/news", {
+        await apiRequest("/admin/news", {
             method: "POST",
             body: JSON.stringify({
                 title: title,
@@ -307,7 +308,7 @@ async function handleUpload(event) {
                 description: "",
                 image_url: "",
                 video_url: "",
-                media_type: "image",
+                media_type: null,
                 status: "published"
             })
         });
@@ -316,7 +317,7 @@ async function handleUpload(event) {
 
         showMessage(
             "uploadMessage",
-            result.message || "News published successfully!",
+            "News published successfully!",
             true
         );
 
@@ -333,6 +334,7 @@ async function handleUpload(event) {
     }
 }
 
+// Owner logout
 function handleLogout() {
     adminToken = null;
 
@@ -344,6 +346,7 @@ function handleLogout() {
     document.getElementById("loginForm").reset();
 }
 
+// Start website
 async function startWebsite() {
     if (isAdminPage) {
         const loginForm = document.getElementById("loginForm");
@@ -356,7 +359,9 @@ async function startWebsite() {
         }
 
         loginForm.addEventListener("submit", handleLogin);
+
         uploadForm.addEventListener("submit", handleUpload);
+
         logoutButton.addEventListener("click", handleLogout);
 
         if (adminToken) {
