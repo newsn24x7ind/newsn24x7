@@ -63,6 +63,68 @@ async function apiRequest(path, options = {}) {
     return data;
 }
 
+// Upload image or video to Cloudinary
+async function uploadToCloudinary(file) {
+    if (!file) {
+        return {
+            url: "",
+            type: null
+        };
+    }
+
+    const isImage = file.type.startsWith("image/");
+    const isVideo = file.type.startsWith("video/");
+
+    if (!isImage && !isVideo) {
+        throw new Error("Please select an image or video file.");
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+        throw new Error("File size must be 50 MB or less.");
+    }
+
+    const resourceType = isVideo ? "video" : "image";
+
+    // Get secure upload signature from Cloudflare
+    const signatureData = await apiRequest(
+        "/admin/cloudinary-signature",
+        {
+            method: "POST",
+            body: JSON.stringify({})
+        }
+    );
+
+    // Prepare Cloudinary upload
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("api_key", signatureData.api_key);
+    formData.append("timestamp", signatureData.timestamp);
+    formData.append("folder", signatureData.folder);
+    formData.append("signature", signatureData.signature);
+
+    const cloudinaryUrl =
+        `https://api.cloudinary.com/v1_1/${signatureData.cloud_name}/${resourceType}/upload`;
+
+    const response = await fetch(cloudinaryUrl, {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            result.error?.message || "Cloudinary upload failed."
+        );
+    }
+
+    return {
+        url: result.secure_url,
+        type: resourceType === "video" ? "video" : "image"
+    };
+}
+
 // Create news card
 function createMediaCard(item, showDelete = false) {
     const card = document.createElement("article");
@@ -84,6 +146,7 @@ function createMediaCard(item, showDelete = false) {
         if (isVideo) {
             media.controls = true;
             media.preload = "metadata";
+            media.playsInline = true;
         } else {
             media.alt = item.title || "News image";
             media.loading = "lazy";
@@ -101,7 +164,6 @@ function createMediaCard(item, showDelete = false) {
 
     card.append(heading, category);
 
-    // Short news description
     if (item.description) {
         const description = document.createElement("p");
         description.className = "news-description";
@@ -109,7 +171,6 @@ function createMediaCard(item, showDelete = false) {
         card.appendChild(description);
     }
 
-    // Full news article
     if (item.content) {
         const details = document.createElement("details");
         details.className = "news-article";
@@ -297,7 +358,7 @@ async function loadAdminMedia() {
     });
 }
 
-// Publish news with description and full article
+// Publish news with Cloudinary media
 async function handleUpload(event) {
     event.preventDefault();
 
@@ -312,6 +373,11 @@ async function handleUpload(event) {
 
     const content =
         document.getElementById("newsContent").value.trim();
+
+    const mediaInput =
+        document.getElementById("mediaFile");
+
+    const file = mediaInput?.files?.[0] || null;
 
     if (!title) {
         showMessage("uploadMessage", "Please enter a news title.");
@@ -337,23 +403,38 @@ async function handleUpload(event) {
 
     button.disabled = true;
 
-    showMessage(
-        "uploadMessage",
-        "Publishing news...",
-        true
-    );
-
     try {
+        let media = {
+            url: "",
+            type: null
+        };
+
+        if (file) {
+            showMessage(
+                "uploadMessage",
+                "Uploading media to Cloudinary...",
+                true
+            );
+
+            media = await uploadToCloudinary(file);
+        }
+
+        showMessage(
+            "uploadMessage",
+            "Publishing news...",
+            true
+        );
+
         await apiRequest("/admin/news", {
             method: "POST",
             body: JSON.stringify({
-                title: title,
-                category: category,
-                description: description,
-                content: content,
-                image_url: "",
-                video_url: "",
-                media_type: null,
+                title,
+                category,
+                description,
+                content,
+                image_url: media.type === "image" ? media.url : "",
+                video_url: media.type === "video" ? media.url : "",
+                media_type: media.type,
                 status: "published"
             })
         });
